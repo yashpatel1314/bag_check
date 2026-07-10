@@ -1,0 +1,29 @@
+# Smoke test for the ROS 2 demo talker node.
+#
+# Run inside a sourced ROS 2 environment:
+#   ros2-test-runner examples/talker_smoke_test.yaml
+# Optionally push the recording and results to a running bag_check server:
+#   ros2-test-runner examples/talker_smoke_test.yaml --upload http://localhost:8000
+
+name: talker smoke test
+
+nodes:
+  - name: talker
+    cmd: ros2 run demo_nodes_cpp talker
+
+settle_seconds: 2.0
+
+record:
+  topics: [/chatter]
+  duration_seconds: 10.0
+
+assertions:
+  - topic: /chatter
+    min_count: 8
+    min_frequency_hz: 0.9
+    max_frequency_hz: 1.1
+    max_gap_s: 1.5
+    forbid_anomalies: [gap, out_of_order, nan_value]
+    fields:
+      - path: data
+        exists: true
